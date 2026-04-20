@@ -8,53 +8,54 @@ Usage
 -----
     python generate_plots.py
 """
-import numpy as np #generating synthetic data 
-import matplotlib.pyplot as plt #for creating visualizations 
-np.random.seed(42) #for reproducibility 
+import numpy as np  # generating synthetic data
+import matplotlib.pyplot as plt  # for creating visualizations
+# Note: generate_data(seed) uses NumPy's Generator with default_rng for reproducible synthetic data.
+# The module-level np.random.seed call is only relevant for legacy global RNG usage.
+np.random.seed(42)  # for reproducibility of any non-default_rng random operations
 
 # Create a function generate_data(seed) that returns sensor_a, sensor_b,
 # and timestamps arrays with the same parameters as in the notebook.
 # Use NumPy-style docstring with Parameters and Returns sections.
 
-def generate_data(seed):
+
+def generate_data(seed, n_readings=200, duration=10.0):
     """
     Generate synthetic temperature sensor data for two sensors.
-
-    This function creates simulated temperature readings from two sensors
-    with specified means and standard deviations, along with corresponding
-    timestamps. The data is sorted by timestamps to simulate a time series.
 
     Parameters
     ----------
     seed : int
-        Seed for the random number generator to ensure reproducible results.
+        Seed to initialize NumPy's random number generator for reproducible output.
+    n_readings : int, optional
+        Number of sensor readings to generate. Default is 200.
+    duration : float, optional
+        Maximum timestamp value in seconds. Default is 10.0.
 
     Returns
     -------
-    timestamps : ndarray of shape (200,)
-        Sorted array of timestamps uniformly distributed from 0 to 10 seconds.
-    sensor_a : ndarray of shape (200,)
-        Temperature readings for Sensor A, normally distributed with mean 25°C
-        and standard deviation 3°C, sorted to align with timestamps.
-    sensor_b : ndarray of shape (200,)
-        Temperature readings for Sensor B, normally distributed with mean 27°C
-        and standard deviation 4.5°C, sorted to align with timestamps.
+    timestamps : ndarray of shape (n_readings,)
+        Sorted timestamps from 0 to `duration` seconds.
+    sensor_a : ndarray of shape (n_readings,)
+        Temperature readings for Sensor A sampled from a normal distribution
+        with mean 25°C and standard deviation 3°C.
+    sensor_b : ndarray of shape (n_readings,)
+        Temperature readings for Sensor B sampled from a normal distribution
+        with mean 27°C and standard deviation 4.5°C.
     """
     rng = np.random.default_rng(seed)
-    n_readings = 200
-    timestamps = rng.uniform(0, 10, size=n_readings)
+
+    timestamps = rng.uniform(0.0, duration, n_readings)
     sensor_a = rng.normal(loc=25.0, scale=3.0, size=n_readings)
     sensor_b = rng.normal(loc=27.0, scale=4.5, size=n_readings)
-    
-    # Sort timestamps for a time-series ordering, keeping readings aligned.
-    order = np.argsort(timestamps)
-    timestamps = timestamps[order]
-    sensor_a = sensor_a[order]
-    sensor_b = sensor_b[order]
-    
-    return timestamps, sensor_a, sensor_b
 
+    sort_idx = np.argsort(timestamps)
 
+    return (
+        timestamps[sort_idx],
+        sensor_a[sort_idx],
+        sensor_b[sort_idx],
+    )
 # Create plot_scatter(sensor_a, sensor_b, timestamps, ax) that draws
 # the scatter plot from the notebook onto the given Axes object.
 # NumPy-style docstring. Modifies ax in place, returns None.
@@ -180,24 +181,25 @@ def main():
     -------
     None
     """
-    # Generate data
+    # Generate synthetic data for both sensors using a fixed seed.
     timestamps, sensor_a, sensor_b = generate_data(1234)
-    
-    # Create 1x3 subplot figure
+
+    # Create a single row of three subplots for the three visualizations.
     fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-    
-    # Call each plot function
+
+    # Draw each plot on its own Axes object.
     plot_scatter(sensor_a, sensor_b, timestamps, axes[0])
     plot_histogram(sensor_a, sensor_b, axes[1])
     plot_boxplot(sensor_a, sensor_b, axes[2])
-    
-    # Adjust layout
+
+    # Improve spacing between subplots so labels and titles do not overlap.
     plt.tight_layout()
-    
-    # Save as PNG
+
+    # Save the complete figure to disk as a high-resolution PNG file.
     plt.savefig('sensor_analysis.png', dpi=150, bbox_inches='tight')
     print("Plot saved as sensor_analysis.png")
 
 
 if __name__ == '__main__':
+    # Run the main workflow only when the script is executed directly.
     main()
