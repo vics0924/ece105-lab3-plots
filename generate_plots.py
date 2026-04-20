@@ -185,7 +185,7 @@ def main():
     timestamps, sensor_a, sensor_b = generate_data(1234)
 
     # Create a single row of three subplots for the three visualizations.
-    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+    fig, axes = plt.subplots(2, 2, figsize=(12, 10))
 
     # Draw each plot on its own Axes object.
     plot_scatter(sensor_a, sensor_b, timestamps, axes[0])
